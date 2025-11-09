@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Blue Lock Rivals — Codes & Référentiel</title>
+  <meta name="description" content="Référence collaborative des codes pour Blue Lock Rivals — consulter, ajouter, trier, et copier facilement." />
+  <style>
+    /* ===== Reset & base ===== */
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --muted:#9aa4b2;
+      --accent:#5eead4;
+      --accent-2:#60a5fa;
+      --glass: rgba(255,255,255,0.03);
+      --danger:#ff7b7b;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071024 0%, #06142a 100%);color:#e6eef6}
+    .wrap{max-width:1100px;margin:28px auto;padding:20px}
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+    header h1{margin:0;font-size:20px;letter-spacing:0.2px}
+    header p{margin:0;color:var(--muted);font-size:13px}
+    .top{
+      display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+    }
+
+    /* ===== Card layout ===== */
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:14px;box-shadow:0 6px 24px rgba(2,6,23,0.6);border:1px solid var(--glass)}
+    .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    input[type="search"], input[type="text"], input[type="date"], select, textarea{
+      background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px 12px;border-radius:8px;color:inherit;font-size:14px;outline:none;
+    }
+    button{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:none;padding:9px 12px;border-radius:8px;color:#022;cursor:pointer;font-weight:600}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--accent-2);font-weight:600}
+    .small{padding:6px 8px;font-size:13px;border-radius:7px}
+    .flex{display:flex;gap:10px;align-items:center}
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:16px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr;}}
+    /* ===== list ===== */
+    .list{max-height:62vh;overflow:auto;padding:6px;margin-top:8px}
+    .code-item{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;margin-bottom:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border:1px solid rgba(255,255,255,0.02)}
+    .code-meta{display:flex;gap:12px;align-items:center}
+    .tag{font-size:12px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.02);color:var(--muted)}
+    .code-text{font-weight:700;letter-spacing:1px;font-family:monospace}
+    .muted{color:var(--muted);font-size:13px}
+    .pill{padding:6px 8px;border-radius:999px;font-size:13px}
+    .expired{background:rgba(255,100,100,0.12);color:var(--danger)}
+    .active{background:rgba(94,234,212,0.08);color:var(--accent)}
+    .claimed{opacity:0.55;text-decoration:line-through}
+    .actions{display:flex;gap:8px;align-items:center}
+    .copybtn{background:transparent;border:1px dashed rgba(255,255,255,0.04);padding:6px 8px;border-radius:8px;color:var(--accent-2);cursor:pointer}
+    .toast{position:fixed;right:18px;bottom:18px;background:#021426;padding:10px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.03)}
+    footer{margin-top:16px;color:var(--muted);font-size:13px;text-align:center}
+    /* small form layout */
+    form .row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+    form .col{flex:1}
+    .note{font-size:12px;color:var(--muted);margin-top:8px}
+    .controls .right {margin-left:auto}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Blue Lock Rivals — Répertoire de codes</h1>
+        <p>Consulte, copie, ajoute et filtre les codes (sauvegarde locale).</p>
+      </div>
+      <div class="top">
+        <div class="card controls">
+          <input id="search" type="search" placeholder="Rechercher code, récompense, commentaire..." />
+          <select id="filterStatus" title="Filtrer">
+            <option value="all">Tous</option>
+            <option value="active">Actifs</option>
+            <option value="expired">Expirés</option>
+            <option value="claimed">Déjà utilisés</option>
+          </select>
+          <select id="sortBy" title="Trier">
+            <option value="date_new">Ajout — plus récent</option>
+            <option value="date_old">Ajout — plus ancien</option>
+            <option value="expiry_soon">Expiration — bientôt</option>
+          </select>
+          <button id="clearStorage" class="ghost small" title="Réinitialiser">Réinit</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: list -->
+      <div class="card">
+        <h3 style="margin:0 0 8px 0">Liste des codes</h3>
+        <div id="list" class="list" aria-live="polite"></div>
+        <div class="note">Astuce : utilise la recherche pour trouver "50 Gems" ou "xp" ; clique sur copier pour coller directement dans le jeu.</div>
+      </div>
+
+      <!-- RIGHT: add form -->
+      <aside class="card">
+        <h3 style="margin-top:0">Ajouter un code</h3>
+        <form id="addForm">
+          <div class="row">
+            <input id="codeInput" class="col" type="text" placeholder="CODE123" required maxlength="60" />
+          </div>
+          <div class="row">
+            <input id="rewardInput" class="col" type="text" placeholder="Récompense (ex: 200 gems, outfit, xp)" />
+          </div>
+          <div class="row">
+            <input id="expiryInput" type="date" />
+            <select id="statusInput">
+              <option value="active">Actif</option>
+              <option value="claimed">Déjà utilisé</option>
+              <option value="expired">Expiré</option>
+            </select>
+          </div>
+          <div class="row">
+            <textarea id="notesInput" class="col" rows="3" placeholder="Notes: source, conditions, pays, limites..."></textarea>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button type="submit">Ajouter</button>
+            <button id="importSample" type="button" class="ghost">Importer exemples</button>
+            <button id="exportBtn" type="button" class="ghost">Exporter JSON</button>
+          </div>
+          <div class="note">Les données sont stockées localement dans ton navigateur. Pense à exporter si tu veux sauvegarder / partager.</div>
+        </form>
+      </aside>
+    </div>
+
+    <footer class="card" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div class="muted">Site simple — Open source. Aide à la modération : supprime les codes invalides.</div>
+        <div>
+          <button id="helpBtn" class="ghost small">Aide courte</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" style="display:none"></div>
+
+<script>
+/* ===== Modèle et stockage ===== */
+const STORAGE_KEY = 'blr_codes_v1';
+
+function nowISO(){ return new Date().toISOString(); }
+
+function loadCodes(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return [];
+    return JSON.parse(raw);
+  }catch(e){
+    console.error('loadCodes error', e);
+    return [];
+  }
+}
+function saveCodes(list){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+/* ===== Utility ===== */
+function showToast(text, timeout=2200){
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.style.display = 'block';
+  clearTimeout(t._tid);
+  t._tid = setTimeout(()=> t.style.display='none', timeout);
+}
+function isExpired(dateString){
+  if(!dateString) return false;
+  const d = new Date(dateString);
+  const today = new Date(); today.setHours(0,0,0,0);
+  return d < today;
+}
+
+/* ===== Render list ===== */
+function renderList(){
+  const listContainer = document.getElementById('list');
+  const q = (document.getElementById('search').value || '').trim().toLowerCase();
+  const filter = document.getElementById('filterStatus').value;
+  const sort = document.getElementById('sortBy').value;
+
+  let items = loadCodes();
+
+  // filter by search
+  if(q){
+    items = items.filter(i => {
+      return (i.code && i.code.toLowerCase().includes(q)) ||
+             (i.reward && i.reward.toLowerCase().includes(q)) ||
+             (i.notes && i.notes.toLowerCase().includes(q));
+    });
+  }
+
+  // filter by status
+  if(filter !== 'all'){
+    items = items.filter(i => {
+      if(filter === 'active') return i.status === 'active' && !isExpired(i.expiry);
+      if(filter === 'expired') return i.status === 'expired' || isExpired(i.expiry);
+      if(filter === 'claimed') return i.status === 'claimed';
+      return true;
+    });
+  }
+
+  // sort
+  items.sort((a,b)=>{
+    if(sort === 'date_new') return new Date(b.added || 0) - new Date(a.added || 0);
+    if(sort === 'date_old') return new Date(a.added || 0) - new Date(b.added || 0);
+    if(sort === 'expiry_soon'){
+      const A = a.expiry ? new Date(a.expiry) : new Date(9999,0,1);
+      const B = b.expiry ? new Date(b.expiry) : new Date(9999,0,1);
+      return A - B;
+    }
+    return 0;
+  });
+
+  // render
+  listContainer.innerHTML = '';
+  if(items.length === 0){
+    listContainer.innerHTML = '<div class="muted" style="padding:14px">Aucun code trouvé — ajoute tes codes via le formulaire.</div>';
+    return;
+  }
+
+  items.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'code-item';
+    if(item.status === 'claimed') el.classList.add('claimed');
+
+    const left = document.createElement('div');
+    left.className = 'code-meta';
+
+    const codeBox = document.createElement('div');
+    codeBox.style.minWidth = '180px';
+    codeBox.innerHTML = `<div class="code-text">${escapeHtml(item.code)}</div><div class="muted" style="margin-top:4px">${escapeHtml(item.reward || '')}</div>`;
+
+    const tag = document.createElement('div');
+    tag.className = 'tag';
+    const expiryText = item.expiry ? `• Exp: ${item.expiry}` : '';
+    tag.textContent = `${item.added ? 'Ajouté: ' + item.added.split('T')[0] : ''} ${expiryText}`;
+
+    left.appendChild(codeBox);
+    left.appendChild(tag);
+
+    const right = document.createElement('div');
+    right.className = 'actions';
+
+    // status pill
+    const pill = document.createElement('div');
+    pill.className = 'pill ' + ( (item.status === 'expired' || isExpired(item.expiry)) ? 'expired' : (item.status === 'claimed' ? 'claimed' : 'active') );
+    pill.textContent = item.status === 'claimed' ? 'Utilisé' : (isExpired(item.expiry) ? 'Expiré' : 'Actif');
+    right.appendChild(pill);
+
+    // copy button
+    const copy = document.createElement('button');
+    copy.className = 'copybtn small';
+    copy.textContent = 'Copier';
+    copy.title = 'Copier le code dans le presse-papier';
+    copy.onclick = () => {
+      navigator.clipboard.writeText(item.code).then(()=> showToast('Code copié !'));
+    };
+    right.appendChild(copy);
+
+    // mark claimed
+    const claim = document.createElement('button');
+    claim.className = 'ghost small';
+    claim.textContent = item.status === 'claimed' ? 'Annuler usage' : 'Marquer utilisé';
+    claim.onclick = () => {
+      const list = loadCodes();
+      const idx = list.findIndex(x => x.id === item.id);
+      if(idx >= 0){
+        list[idx].status = list[idx].status === 'claimed' ? 'active' : 'claimed';
+        saveCodes(list);
+        renderList();
+      }
+    };
+    right.appendChild(claim);
+
+    // delete
+    const del = document.createElement('button');
+    del.className = 'ghost small';
+    del.textContent = 'Supprimer';
+    del.onclick = () => {
+      if(!confirm('Supprimer ce code ?')) return;
+      let list = loadCodes();
+      list = list.filter(x => x.id !== item.id);
+      saveCodes(list);
+      showToast('Code supprimé');
+      renderList();
+    };
+    right.appendChild(del);
+
+    // details toggle
+    const more = document.createElement('button');
+    more.className = 'ghost small';
+    more.textContent = 'Détails';
+    more.onclick = () => {
+      alert(`Code: ${item.code}\nRécompense: ${item.reward || '-'}\nExpiry: ${item.expiry || '-'}\nNotes: ${item.notes || '-'}\nAjouté: ${item.added || '-'}`);
+    };
+    right.appendChild(more);
+
+    el.appendChild(left);
+    el.appendChild(right);
+    listContainer.appendChild(el);
+  });
+}
+
+/* ===== Escape helper ===== */
+function escapeHtml(s){ if(!s) return ''; return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ===== Form handling ===== */
+document.getElementById('addForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const code = (document.getElementById('codeInput').value || '').trim();
+  if(!code){ showToast('Code vide'); return; }
+  const reward = (document.getElementById('rewardInput').value || '').trim();
+  const expiry = document.getElementById('expiryInput').value || '';
+  const status = document.getElementById('statusInput').value || 'active';
+  const notes = (document.getElementById('notesInput').value || '').trim();
+  const list = loadCodes();
+
+  // avoid duplicates on exact code
+  if(list.some(i => i.code.toLowerCase() === code.toLowerCase())){
+    if(!confirm('Un code identique existe déjà — ajouter quand même ?')) return;
+  }
+
+  const item = {
+    id: 'c_' + Math.random().toString(36).slice(2,9),
+    code, reward, expiry, status,
+    notes, added: nowISO()
+  };
+  list.push(item);
+  saveCodes(list);
+  showToast('Code ajouté');
+  document.getElementById('addForm').reset();
+  renderList();
+});
+
+/* ===== Import sample ===== */
+document.getElementById('importSample').addEventListener('click', ()=>{
+  if(!confirm('Importer des exemples de codes (remplace pas les existants) ?')) return;
+  const samples = [
+    { id:'s1', code:'BLR2025FREE', reward:'200 Gems', expiry:'2025-12-31', status:'active', notes:'Promo limitée global', added: nowISO() },
+    { id:'s2', code:'RIVALWIN50', reward:'50 Gems', expiry:'2025-11-30', status:'active', notes:'Twitter event', added: nowISO() },
+    { id:'s3', code:'WELCOME_XP', reward:'XP boost 3h', expiry:'2025-09-30', status:'expired', notes:'Ancien', added: nowISO() }
+  ];
+  const list = loadCodes();
+  // append only non-duplicates by code
+  samples.forEach(s => {
+    if(!list.some(x => x.code.toLowerCase() === s.code.toLowerCase())) list.push(s);
+  });
+  saveCodes(list);
+  showToast('Exemples importés');
+  renderList();
+});
+
+/* ===== Export JSON ===== */
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const data = loadCodes();
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'blr_codes_export.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast('Export JSON démarré');
+});
+
+/* ===== Clear storage ===== */
+document.getElementById('clearStorage').addEventListener('click', ()=>{
+  if(!confirm('Supprimer tous les codes locaux ?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  renderList();
+  showToast('Stockage réinitialisé');
+});
+
+/* ===== Search & filters events ===== */
+['search','filterStatus','sortBy'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', renderList);
+});
+
+/* ===== Help button ===== */
+document.getElementById('helpBtn').addEventListener('click', ()=>{
+  alert("Aide rapide:\n• Ajoute un code via le formulaire.\n• 'Importer exemples' ajoute 3 codes factices.\n• Clique 'Copier' pour copier le code dans le presse-papier.\n• 'Exporter JSON' télécharge tous les codes.\n• Les données sont stockées localement — pour partager, exporte puis importe ailleurs.");
+});
+
+/* ===== init: first render & sample if empty ===== */
+if(!localStorage.getItem(STORAGE_KEY)){
+  // starter empty list to avoid nulls
+  saveCodes([]);
+}
+renderList();
+</script>
+</body>
+</html>
